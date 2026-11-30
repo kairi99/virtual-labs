@@ -1,4 +1,4 @@
-// Language: ?lang= first, then the stored choice, then English.
+// Language: ?lang= first, then the stored choice, then Spanish.
 import type { Lang } from './labs.ts'
 
 export const isLang = (v: unknown): v is Lang => v === 'en' || v === 'es'
@@ -7,7 +7,7 @@ export const isLang = (v: unknown): v is Lang => v === 'en' || v === 'es'
 export function resolveLang(queryValue: string | null, stored: string | null): Lang {
   if (isLang(queryValue)) return queryValue
   if (isLang(stored)) return stored
-  return 'en'
+  return 'es'
 }
 
 /** Pick the text of a `{ en, es }` object. */
