@@ -19,7 +19,7 @@ show an "All experiments" link to their lab page: `assemble` sets `<meta name="v
 `index.html` (and fails if the tag is missing). Standalone, the tag stays empty and no link shows. mecanica-labs links back
 to `../index.html?lang=<lang>` on its own.
 
-English by default, Spanish with the toggle or `?lang=es`. Light, dark or automatic theme. No external requests.
+Spanish by default (whatever the browser language), English with the toggle or `?lang=en`. Light, dark or automatic theme. No external requests.
 
 Cards: a chooser card has a title link and an "Enter laboratory" link to the lab page, plus one link per experiment that opens it
 directly; an experiment card on a lab page has a title link and an "Open" link. The title link is stretched over the card as a big

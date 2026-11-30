@@ -1,5 +1,5 @@
 // Both kinds of page, picked by <body data-page>: the lab chooser ("chooser") and a lab's experiment list ("lab",
-// with data-lab=<slug>). No router: each page is a real HTML file. English first, EN|ES switch, theme toggle.
+// with data-lab=<slug>). No router: each page is a real HTML file. Spanish first, ES|EN switch, theme toggle.
 import './styles/tokens.css'
 import './styles/app.css'
 import './styles/hub.css'
@@ -37,7 +37,7 @@ function run(): void {
   brand.append(brandMark(), brandText)
   const tools = el('div', 'lp-tools')
   const langGroup = el('div', 'lp-seg', undefined, { role: 'group' })
-  const langBtns = (['en', 'es'] as const).map((l) => {
+  const langBtns = (['es', 'en'] as const).map((l) => {
     const b = el('button', 'lp-seg-btn', l.toUpperCase(), { type: 'button', lang: l })
     b.addEventListener('click', () => { lang = l; saveLang(lang); label() })
     langGroup.append(b)

@@ -17,6 +17,6 @@ under one site: choose a laboratory, then an experiment. Stack: Vite + vanilla T
 - Path mapping is a pure function (`scripts/plan.ts`, tested). Do not modify the source repos from here.
 - UI: calm, Apple-like, one accent colour, tokens only (`src/styles/tokens.css`, copied from mecanica-labs). 360 px, touch targets >= 44 px,
   light/dark/auto, keyboard focus visible, skip link. No external network requests (no CDN fonts).
-- English default, Spanish second: `?lang=` first, then `vlabs:lang`, then `en`. All user-facing text is `{ en, es }`. Storage keys start with `vlabs:`.
+- Spanish default, English second: `?lang=` first, then `vlabs:lang`, then `es` (the browser language is ignored). All user-facing text is `{ en, es }`. Storage keys start with `vlabs:`.
 - Make no claim of affiliation with any university or equipment maker.
 - Code, comments, commits and docs in English. MIT code, CC BY 4.0 content.

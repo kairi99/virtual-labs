@@ -104,5 +104,9 @@ describe('labPageHtml', () => {
     expect(h).toContain('data-lab="atomic"')
     expect(h).toContain('/src/main.ts')
     expect(h).toContain('<a href="x-ray/">')
+    // static text is Spanish, so English never flashes before the script runs
+    expect(h).toContain('<html lang="es">')
+    expect(h).toContain(`<title>${labs[1]!.title.es} · Laboratorio Virtual de Física</title>`)
+    expect(h).not.toContain(labs[1]!.title.en)
   })
 })
