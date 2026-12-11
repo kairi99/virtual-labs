@@ -148,10 +148,10 @@ export const labs: Lab[] = [
       {
         id: 'x-ray', slug: 'x-ray', thumb: 'crystal', status: 'ready',
         topic: { en: 'X-rays', es: 'Rayos X' },
-        title: { en: 'X-ray lab: Bragg diffraction and attenuation', es: 'Laboratorio de rayos X: difracción de Bragg y atenuación' },
+        title: { en: 'X-ray lab: Bragg diffraction, attenuation and fluorescence', es: 'Laboratorio de rayos X: difracción de Bragg, atenuación y fluorescencia' },
         summary: {
-          en: 'Bragg reflection of Mo Kα and Kβ X-rays at an NaCl crystal, on a simulated X-ray apparatus.',
-          es: 'Reflexión de Bragg de rayos X Mo Kα y Kβ en un cristal de NaCl, con un equipo de rayos X simulado.',
+          en: 'Bragg reflection at an NaCl crystal, attenuation in absorbers, and the composition of a brass sample by X-ray fluorescence, on a simulated X-ray apparatus.',
+          es: 'Reflexión de Bragg en un cristal de NaCl, atenuación en absorbentes y la composición de un latón por fluorescencia de rayos X, con un equipo de rayos X simulado.',
         },
         source: { repo: 'AtomicSimulation', build: { cwd: 'web', command: 'npm run build', out: 'web/dist' }, mount: 'experiment' },
       },
