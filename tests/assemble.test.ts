@@ -50,6 +50,12 @@ describe('planAssembly', () => {
     expect(p.from).toBe(join('/src', 'photoelectric-sim', 'dist'))
     expect(p.to).toBe(join(dist, 'atomic', 'photoelectric'))
   })
+  it('builds and copies the shared X-ray app once', () => {
+    const a = steps.filter((s) => s.repo === 'AtomicSimulation')
+    expect(a.length).toBe(1)
+    expect(a[0]!.expect).toEqual([join(dist, 'atomic', 'x-ray', 'index.html')])
+    expect(a[0]!.home).toEqual(a[0]!.expect)
+  })
   it('never lets a source target the hub assets or the lab pages', () => {
     for (const s of steps) {
       expect(s.to).not.toBe(dist)
@@ -103,7 +109,8 @@ describe('labPageHtml', () => {
     const h = labPageHtml(labs[1]!)
     expect(h).toContain('data-lab="atomic"')
     expect(h).toContain('/src/main.ts')
-    expect(h).toContain('<a href="x-ray/">')
+    expect(h).toContain('<a href="x-ray/?exp=bragg">')
+    expect(h).toContain('<a href="x-ray/?exp=xrf">')
     // static text is Spanish, so English never flashes before the script runs
     expect(h).toContain('<html lang="es">')
     expect(h).toContain(`<title>${labs[1]!.title.es} · Laboratorio Virtual de Física</title>`)

@@ -4,7 +4,7 @@
 export type Lang = 'en' | 'es'
 export interface Text { en: string; es: string }
 
-export type ThumbKind = 'incline' | 'arc' | 'pulley' | 'block' | 'spring' | 'cart-pendulum' | 'crystal' | 'photocell' | 'interferometer'
+export type ThumbKind = 'incline' | 'arc' | 'pulley' | 'block' | 'spring' | 'cart-pendulum' | 'crystal' | 'attenuation' | 'fluorescence' | 'photocell' | 'interferometer'
 
 /** Where an experiment's site comes from and how it is built and mounted. */
 export interface Source {
@@ -31,6 +31,8 @@ export interface Source {
 export interface Experiment {
   id: string
   slug: string
+  /** Query that opens this experiment in an app shared by several (they share `slug` and `source`), e.g. 'exp=xrf'. */
+  query?: string
   title: Text
   summary: Text
   /** Short subject shown above the title on the card. */
@@ -50,6 +52,9 @@ export interface Lab {
   summary: Text
   experiments: Experiment[]
 }
+
+// One app for the three X-ray experiments: built and copied once, `?exp=` picks the experiment.
+const xray: Source = { repo: 'AtomicSimulation', build: { cwd: 'web', command: 'npm run build', out: 'web/dist' }, mount: 'experiment' }
 
 const mecanica: Source = {
   repo: 'mecanica-labs',
@@ -146,14 +151,31 @@ export const labs: Lab[] = [
     },
     experiments: [
       {
-        id: 'x-ray', slug: 'x-ray', thumb: 'crystal', status: 'ready',
+        id: 'bragg', slug: 'x-ray', query: 'exp=bragg', thumb: 'crystal', status: 'ready', source: xray,
         topic: { en: 'X-rays', es: 'Rayos X' },
-        title: { en: 'X-ray lab: Bragg diffraction, attenuation and fluorescence', es: 'Laboratorio de rayos X: difracción de Bragg, atenuación y fluorescencia' },
+        title: { en: 'Bragg reflection', es: 'Reflexión de Bragg' },
         summary: {
-          en: 'Bragg reflection at an NaCl crystal, attenuation in absorbers, and the composition of a brass sample by X-ray fluorescence, on a simulated X-ray apparatus.',
-          es: 'Reflexión de Bragg en un cristal de NaCl, atenuación en absorbentes y la composición de un latón por fluorescencia de rayos X, con un equipo de rayos X simulado.',
+          en: 'Turn an NaCl crystal in the beam of an X-ray apparatus and find the lines of molybdenum and their wavelengths.',
+          es: 'Gira un cristal de NaCl en el haz de un equipo de rayos X y halla las líneas del molibdeno y sus longitudes de onda.',
         },
-        source: { repo: 'AtomicSimulation', build: { cwd: 'web', command: 'npm run build', out: 'web/dist' }, mount: 'experiment' },
+      },
+      {
+        id: 'attenuation', slug: 'x-ray', query: 'exp=attenuation', thumb: 'attenuation', status: 'ready', source: xray,
+        topic: { en: 'X-rays', es: 'Rayos X' },
+        title: { en: 'X-ray attenuation', es: 'Atenuación de rayos X' },
+        summary: {
+          en: 'Put absorbers in the X-ray beam and measure how the count rate falls with thickness and material.',
+          es: 'Coloca absorbentes en el haz de rayos X y mide cómo baja la tasa de conteo con el espesor y el material.',
+        },
+      },
+      {
+        id: 'xrf', slug: 'x-ray', query: 'exp=xrf', thumb: 'fluorescence', status: 'ready', source: xray,
+        topic: { en: 'X-rays', es: 'Rayos X' },
+        title: { en: 'X-ray fluorescence of brass', es: 'Fluorescencia de rayos X del latón' },
+        summary: {
+          en: 'Irradiate a brass sample, record the fluorescence spectrum and find out what the alloy is made of.',
+          es: 'Irradia una muestra de latón, registra el espectro de fluorescencia y averigua de qué está hecha la aleación.',
+        },
       },
       {
         id: 'photoelectric', slug: 'photoelectric', thumb: 'photocell', status: 'ready',

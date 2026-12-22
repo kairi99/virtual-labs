@@ -6,7 +6,7 @@ import './styles/hub.css'
 import { el, svg } from './dom.ts'
 import { fmt, t } from './i18n.ts'
 import { labs, readyCount, type Experiment, type Lab, type Lang } from './labs.ts'
-import { chooserHref, experimentHref, labCardLinks, labHref } from './links.ts'
+import { chooserHref, DOWNLOADS, experimentHref, labCardLinks, labHref } from './links.ts'
 import { consumeParams, loadLang, loadTheme, saveLang, saveTheme, type Theme } from './persist.ts'
 import { S } from './strings.ts'
 import { applyTheme, nextTheme, themeIcon } from './theme.ts'
@@ -56,6 +56,20 @@ function run(): void {
   hero.append(h1, sub)
   const grid = el('ul', lab ? 'lp-grid' : 'lp-grid lp-grid-labs')
   main.append(hero, grid)
+
+  // Desktop installers, on the website's home page only. deploy.yml sets the flag once a release exists; the desktop
+  // app is assembled without it and is not served over http.
+  let downloads: [HTMLElement, { en: string; es: string }][] = []
+  if (!lab && import.meta.env.VITE_DOWNLOADS === '1' && location.protocol.startsWith('http')) {
+    const box = el('section', 'lp-downloads', undefined, { 'aria-labelledby': 'downloads' })
+    const title = el('h2', undefined, undefined, { id: 'downloads' })
+    const sub2 = el('p'), win = el('p'), linux = el('p')
+    const links = el('p', 'lp-download-links')
+    for (const d of DOWNLOADS) links.append(el('a', 'btn btn-quiet', d.label, { href: d.href }))
+    box.append(title, sub2, links, win, linux)
+    main.append(box)
+    downloads = [[title, S.downloadTitle], [sub2, S.downloadSub], [win, S.downloadWindows], [linux, S.downloadLinux]]
+  }
 
   const footer = el('footer', 'credits lp-credits')
   const creditsText = el('p')
@@ -121,6 +135,7 @@ function run(): void {
       sub.textContent = t(S.chooserSub, lang)
       main.setAttribute('aria-label', t(S.labsRegion, lang))
     }
+    for (const [node, text] of downloads) node.textContent = t(text, lang)
     skip.textContent = t(S.skip, lang)
     creditsText.textContent = t(S.credits, lang)
     report.textContent = t(S.report, lang)

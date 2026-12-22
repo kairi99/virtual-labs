@@ -1,0 +1,50 @@
+{
+  "name": "virtual-physics-lab",
+  "productName": "Virtual Physics Lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive physics laboratories that work offline",
+  "homepage": "https://kairi99.github.io/virtual-labs/",
+  "author": "Virtual Physics Lab <noreply@example.invalid>",
+  "license": "MIT",
+  "main": "main.cjs",
+  "desktopName": "virtual-physics-lab.desktop",
+  "scripts": {
+    "start": "node vendor.cjs && electron .",
+    "dist": "node vendor.cjs && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "katex": "0.16.11",
+    "three": "0.170.0"
+  },
+  "build": {
+    "appId": "io.github.kairi99.virtuallabs",
+    "directories": { "output": "out", "buildResources": "build" },
+    "toolsets": { "appimage": "1.0.3" },
+    "files": ["main.cjs", "preload.cjs", "rules.cjs"],
+    "extraResources": [
+      { "from": "../dist", "to": "site" },
+      { "from": "vendor", "to": "vendor" },
+      { "from": "build/icon.png", "to": "icon.png" }
+    ],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "artifactName": "VirtualPhysicsLab-${version}-windows-${arch}-setup.${ext}"
+    },
+    "linux": {
+      "target": [{ "target": "deb", "arch": ["x64"] }, { "target": "AppImage", "arch": ["x64"] }],
+      "executableName": "virtual-physics-lab",
+      "syncDesktopName": true,
+      "category": "Education",
+      "synopsis": "Interactive physics laboratories",
+      "maintainer": "Virtual Physics Lab <noreply@example.invalid>",
+      "artifactName": "VirtualPhysicsLab-${version}-linux-${arch}.${ext}"
+    }
+  }
+}

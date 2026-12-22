@@ -7,7 +7,7 @@ export const THEME_SNIPPET = "try{var t=localStorage.getItem('vlabs:theme');if(t
 export function labPageHtml(lab: Lab): string {
   const links = lab.experiments
     .filter((x) => x.status === 'ready')
-    .map((x) => `<li><a href="${x.slug}/">${x.title.es}</a></li>`)
+    .map((x) => `<li><a href="${x.slug}/${x.query ? `?${x.query}` : ''}">${x.title.es}</a></li>`)
     .join('')
   return `<!doctype html>
 <html lang="es">

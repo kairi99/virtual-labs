@@ -61,6 +61,11 @@ jobs:
       - name: Test the hub
         working-directory: virtual-labs
         run: npm test
+      # The home page offers the desktop installers only once a release exists (see desktop.yml).
+      - name: Offer the downloads if there is a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: if gh release view --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then echo VITE_DOWNLOADS=1 >> "$GITHUB_ENV"; fi
       - name: Assemble (builds the hub and the sources; installs their dependencies)
         working-directory: virtual-labs
         run: npm run assemble
