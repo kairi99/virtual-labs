@@ -2,7 +2,7 @@
 const { app, BrowserWindow, ipcMain, Menu, protocol, screen, session, shell } = require('electron')
 const { readFile, stat } = require('node:fs/promises')
 const path = require('node:path')
-const { isAppUrl, isExternalUrl, mimeType, resolveSitePath, resolveVendorPath } = require('./rules.cjs')
+const { isAppUrl, isExternalUrl, isGuideUrl, mimeType, resolveSitePath, resolveVendorPath } = require('./rules.cjs')
 
 const HOME = 'app://vlabs/'
 const resources = app.isPackaged ? process.resourcesPath : __dirname
@@ -81,7 +81,8 @@ app.on('web-contents-created', (_e, contents) => {
   contents.on('will-attach-webview', (event) => event.preventDefault())
   // the simulations open their help pages in a new window, which keeps the running experiment as it is
   contents.setWindowOpenHandler(({ url }) => {
-    if (isAppUrl(url)) return { action: 'allow', overrideBrowserWindowOptions: { icon, webPreferences } }
+    // a printed guide is shown by the built-in PDF viewer (with print and save), which needs `plugins`
+    if (isAppUrl(url)) return { action: 'allow', overrideBrowserWindowOptions: { icon, webPreferences: { ...webPreferences, plugins: isGuideUrl(url) } } }
     openOutside(url)
     return { action: 'deny' }
   })

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { labs, readyCount } from '../src/labs.ts'
-import { chooserHref, DOWNLOADS, experimentHref, labCardLinks, labHref, parseParams, stripParams } from '../src/links.ts'
+import { chooserHref, DOWNLOADS, experimentHref, guideGroups, guideHref, labCardLinks, labHref, parseParams, stripParams } from '../src/links.ts'
 
 describe('links', () => {
   it('are relative, end with a slash and carry the language', () => {
@@ -47,6 +47,13 @@ describe('links', () => {
       expect(d.href).toBe(`https://github.com/kairi99/virtual-labs/releases/latest/download/${d.file}`)
       expect(workflow).toContain(d.file)
     }
+  })
+  it('links each guide from a lab page and from the home section, relatively', () => {
+    expect(guideHref('guia-mruv.pdf', '../')).toBe('../guides/guia-mruv.pdf')
+    expect(guideHref('guia-mruv.pdf')).toBe('guides/guia-mruv.pdf')
+    const groups = guideGroups(labs)
+    expect(groups.map((g) => [g.lab.id, g.experiments.length])).toEqual([['mechanics', 6], ['atomic', 4], ['gravitation', 1]])
+    expect(guideGroups([{ ...labs[2]!, experiments: [{ ...labs[2]!.experiments[0]!, guideFile: undefined }] }])).toEqual([])
   })
   it('parses and strips ?lang= and ?theme= of the hub address', () => {
     expect(parseParams('?lang=es&theme=dark')).toEqual({ lang: 'es', theme: 'dark' })

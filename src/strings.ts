@@ -19,6 +19,12 @@ export const S = {
   open: { en: 'Open', es: 'Abrir' },
   soon: { en: 'Coming soon', es: 'Próximamente' },
   guide: { en: 'Practice {n}', es: 'Práctica {n}' },
+  guidePdf: { en: 'Guide (PDF, in Spanish)', es: 'Guía (PDF)' },
+  guidesTitle: { en: 'Lab guides', es: 'Guías de laboratorio' },
+  guidesSub: {
+    en: 'Printable guides for each experiment, as PDF. The guides are in Spanish.',
+    es: 'Guías para imprimir de cada experimento, en PDF.',
+  },
   back: { en: 'All laboratories', es: 'Todos los laboratorios' },
   backAria: { en: 'Back to all laboratories', es: 'Volver a todos los laboratorios' },
   labSub: { en: 'Choose an experiment.', es: 'Elige un experimento.' },
