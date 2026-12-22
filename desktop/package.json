@@ -21,42 +21,15 @@
   },
   "build": {
     "appId": "io.github.kairi99.virtuallabs",
-    "directories": {
-      "output": "out",
-      "buildResources": "build"
-    },
-    "toolsets": {
-      "appimage": "1.0.3"
-    },
-    "files": [
-      "main.cjs",
-      "preload.cjs",
-      "rules.cjs"
-    ],
+    "directories": { "output": "out", "buildResources": "build" },
+    "toolsets": { "appimage": "1.0.3" },
+    "files": ["main.cjs", "preload.cjs", "rules.cjs"],
     "extraResources": [
-      {
-        "from": "../dist",
-        "to": "site"
-      },
-      {
-        "from": "vendor",
-        "to": "vendor"
-      },
-      {
-        "from": "build/icon.png",
-        "to": "icon.png"
-      }
+      { "from": "../dist", "to": "site" },
+      { "from": "vendor", "to": "vendor" },
+      { "from": "build/icon.png", "to": "icon.png" }
     ],
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
-    },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
@@ -65,20 +38,7 @@
       "artifactName": "VirtualPhysicsLab-${version}-windows-${arch}-setup.${ext}"
     },
     "linux": {
-      "target": [
-        {
-          "target": "deb",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "AppImage",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
+      "target": [{ "target": "deb", "arch": ["x64"] }, { "target": "AppImage", "arch": ["x64"] }],
       "executableName": "virtual-physics-lab",
       "syncDesktopName": true,
       "category": "Education",
