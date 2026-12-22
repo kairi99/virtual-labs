@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { labs, readyCount } from '../src/labs.ts'
-import { chooserHref, experimentHref, labCardLinks, labHref, parseParams, stripParams } from '../src/links.ts'
+import { chooserHref, DOWNLOADS, experimentHref, labCardLinks, labHref, parseParams, stripParams } from '../src/links.ts'
 
 describe('links', () => {
   it('are relative, end with a slash and carry the language', () => {
@@ -14,7 +15,7 @@ describe('links', () => {
       for (const h of hrefs) {
         expect(h).not.toMatch(/^(\/|[a-z]+:)/)
         expect(h.split('?')[0]).toMatch(/\/$/)
-        expect(h.endsWith(`?lang=${lang}`)).toBe(true)
+        expect(new URLSearchParams(h.slice(h.indexOf('?'))).get('lang')).toBe(lang)
       }
     }
   })
@@ -29,9 +30,23 @@ describe('links', () => {
       const c = labCardLinks(lab, 'es', 'dark')
       expect(c.experiments.length).toBe(readyCount(lab))
       expect(c.title).toBe(c.action)
-      for (const e of c.experiments) expect(e.href).toMatch(/^[a-z-]+\/[a-z-]+\/\?lang=es&theme=dark$/)
+      for (const e of c.experiments) expect(e.href).toMatch(/^[a-z-]+\/[a-z-]+\/\?(exp=[a-z]+&)?lang=es&theme=dark$/)
     }
-    expect(labCardLinks(labs[1]!, 'en').experiments.map((e) => e.href)).toEqual(['atomic/x-ray/?lang=en', 'atomic/photoelectric/?lang=en'])
+    expect(labCardLinks(labs[1]!, 'en').experiments.map((e) => e.href)).toEqual([
+      'atomic/x-ray/?exp=bragg&lang=en', 'atomic/x-ray/?exp=attenuation&lang=en', 'atomic/x-ray/?exp=xrf&lang=en', 'atomic/photoelectric/?lang=en',
+    ])
+  })
+  it('opens one experiment of a shared app through its query', () => {
+    expect(labs[1]!.experiments.map((x) => experimentHref(x, 'es', 'dark'))).toEqual([
+      'x-ray/?exp=bragg&lang=es&theme=dark', 'x-ray/?exp=attenuation&lang=es&theme=dark', 'x-ray/?exp=xrf&lang=es&theme=dark', 'photoelectric/?lang=es&theme=dark',
+    ])
+  })
+  it('links the version-free release files that the desktop workflow publishes', () => {
+    const workflow = readFileSync('.github/workflows/desktop.yml', 'utf8')
+    for (const d of DOWNLOADS) {
+      expect(d.href).toBe(`https://github.com/kairi99/virtual-labs/releases/latest/download/${d.file}`)
+      expect(workflow).toContain(d.file)
+    }
   })
   it('parses and strips ?lang= and ?theme= of the hub address', () => {
     expect(parseParams('?lang=es&theme=dark')).toEqual({ lang: 'es', theme: 'dark' })

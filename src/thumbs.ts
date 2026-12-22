@@ -147,6 +147,34 @@ function crystalDrawing(): SVGElement[] {
   ]
 }
 
+function attenuationDrawing(): SVGElement[] {
+  // a source, a strong beam, a stack of absorber plates, the weaker beam that gets through and a counter tube
+  const y = 60
+  return [
+    svg('rect', { x: 22, y: y - 14, width: 40, height: 28, rx: 5, class: 'th-body' }),
+    svg('rect', { x: 54, y: y - 8, width: 8, height: 16, rx: 2, class: 'th-accent' }),
+    svg('line', { x1: 66, y1: y, x2: 132, y2: y, class: 'th-beam', 'stroke-width': 9 }),
+    ...[136, 150, 164].map((x) => svg('rect', { x, y: 26, width: 9, height: 68, rx: 2, class: 'th-wheel' })),
+    svg('line', { x1: 179, y1: y, x2: 240, y2: y, class: 'th-beam th-beam-out' }),
+    svg('rect', { x: 244, y: y - 13, width: 56, height: 26, rx: 13, class: 'th-body' }),
+    svg('circle', { cx: 256, cy: y, r: 3, class: 'th-dot' }),
+  ]
+}
+
+function fluorescenceDrawing(): SVGElement[] {
+  // a beam hits a brass sample, which sends out its own radiation; on the right, the spectrum with its two tall peaks
+  const px = 112, py = 82
+  return [
+    svg('line', { x1: 30, y1: 22, x2: px - 8, y2: py - 8, class: 'th-beam' }),
+    svg('rect', { x: 66, y: py, width: 92, height: 12, rx: 3, class: 'th-leg' }),
+    ...[[104, 30], [138, 36], [160, 58]].map(([x, y]) => svg('line', { x1: px + (x! - px) * 0.2, y1: py + (y! - py) * 0.2, x2: x!, y2: y!, class: 'th-beam th-beam-out' })),
+    svg('line', { x1: 188, y1: 96, x2: 302, y2: 96, class: 'th-ground' }),
+    svg('polyline', { points: '190,92 208,90 214,34 220,89 234,88 240,58 246,89 262,91 268,76 274,92 300,93', class: 'th-spring', fill: 'none' }),
+    svg('circle', { cx: 214, cy: 24, r: 3.5, class: 'th-dot' }),
+    svg('circle', { cx: 240, cy: 48, r: 3.5, class: 'th-dot' }),
+  ]
+}
+
 function photocellDrawing(): SVGElement[] {
   // light arriving from the left onto the cathode plate of a glass bulb, a ring anode, and the external circuit
   // leaving the bulb at two points and passing below it, with a small meter
@@ -194,7 +222,7 @@ function interferometerDrawing(): SVGElement[] {
 
 const DRAW: Record<ThumbKind, () => SVGElement[]> = {
   incline: inclineDrawing, arc: arcDrawing, pulley: pulleyDrawing, block: blockDrawing,
-  spring: springDrawing, 'cart-pendulum': cartPendulumDrawing, crystal: crystalDrawing, photocell: photocellDrawing, interferometer: interferometerDrawing,
+  spring: springDrawing, 'cart-pendulum': cartPendulumDrawing, crystal: crystalDrawing, attenuation: attenuationDrawing, fluorescence: fluorescenceDrawing, photocell: photocellDrawing, interferometer: interferometerDrawing,
 }
 
 export function thumb(kind: ThumbKind): SVGElement {

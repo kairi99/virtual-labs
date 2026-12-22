@@ -10,8 +10,8 @@ const q = (lang: Lang): string => `?lang=${lang}`
 /** From the chooser (/) to a lab page. */
 export const labHref = (lab: Pick<Lab, 'slug'>, lang: Lang): string => `${lab.slug}/${q(lang)}`
 /** From a lab page (/<lab>/) to an experiment. */
-export const experimentHref = (x: Pick<Experiment, 'slug'>, lang: Lang, theme: Theme = 'auto'): string =>
-  `${x.slug}/${q(lang)}${theme === 'auto' ? '' : `&theme=${theme}`}`
+export const experimentHref = (x: Pick<Experiment, 'slug' | 'query'>, lang: Lang, theme: Theme = 'auto'): string =>
+  `${x.slug}/?${x.query ? `${x.query}&` : ''}lang=${lang}${theme === 'auto' ? '' : `&theme=${theme}`}`
 /** Links inside a chooser card, in focus order: the title, one per open experiment, the "Enter laboratory" action. */
 export function labCardLinks(lab: Pick<Lab, 'slug' | 'experiments'>, lang: Lang, theme: Theme = 'auto'): { title: string; experiments: { id: string; href: string }[]; action: string } {
   const href = `${lab.slug}/${q(lang)}`
@@ -22,6 +22,14 @@ export function labCardLinks(lab: Pick<Lab, 'slug' | 'experiments'>, lang: Lang,
     action: href,
   }
 }
+const LATEST = 'https://github.com/kairi99/virtual-labs/releases/latest/download/'
+/** The desktop installers. The release also has them with the version in the name; these names never change. */
+export const DOWNLOADS = [
+  { os: 'windows', label: 'Windows (.exe)', file: 'VirtualPhysicsLab-windows-x64-setup.exe' },
+  { os: 'deb', label: 'Linux (.deb)', file: 'VirtualPhysicsLab-linux-amd64.deb' },
+  { os: 'appimage', label: 'Linux (AppImage)', file: 'VirtualPhysicsLab-linux-x86_64.AppImage' },
+].map((d) => ({ ...d, href: LATEST + d.file }))
+
 /** From a lab page back to the chooser. */
 export const chooserHref = (lang: Lang): string => `../${q(lang)}`
 

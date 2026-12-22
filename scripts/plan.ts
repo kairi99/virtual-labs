@@ -41,7 +41,8 @@ export function planAssembly(labs: readonly Lab[], baseDir: string, distDir: str
       const key = `${s.repo}\0${to}`
       const expect = join(to, s.mount === 'lab' ? x.slug : '', 'index.html')
       const prev = steps.get(key)
-      if (prev) { prev.expect.push(expect); continue }
+      // experiments that share one app (different `query`) also share the expected page
+      if (prev) { if (!prev.expect.includes(expect)) prev.expect.push(expect); continue }
       const home = s.mount === 'experiment' ? [expect] : []
       steps.set(key, {
         repo: s.repo, repoDir,

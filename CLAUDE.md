@@ -14,6 +14,7 @@ under one site: choose a laboratory, then an experiment. Stack: Vite + vanilla T
 - A mecanica-labs experiment links back to `../index.html`, which must stay the hub's lab page `/mechanics/`.
 - Hub files go to `dist/hub-assets/` (never `assets/` or `favicon.svg` at a lab root: mecanica-labs owns those). The assembly refuses to overwrite.
 - `assemble` sets `<meta name="vlabs-home">` to `../` in the copied index.html of the single-experiment sources (pure `setHomeMeta` in `scripts/plan.ts`).
+- `desktop/` (Electron) packages the assembled `dist/`; it must keep working offline. Its pure rules are in `desktop/rules.cjs` (tested by `tests/desktop.test.ts`); `npm run desktop` builds it (see README).
 - Path mapping is a pure function (`scripts/plan.ts`, tested). Do not modify the source repos from here.
 - UI: calm, Apple-like, one accent colour, tokens only (`src/styles/tokens.css`, copied from mecanica-labs). 360 px, touch targets >= 44 px,
   light/dark/auto, keyboard focus visible, skip link. No external network requests (no CDN fonts).

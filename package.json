@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "preview:site": "vite preview --outDir dist",
     "test": "vitest run",
-    "assemble": "node scripts/assemble.mjs"
+    "assemble": "node scripts/assemble.mjs",
+    "desktop": "npm run assemble && npm --prefix desktop ci && npm --prefix desktop run dist"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

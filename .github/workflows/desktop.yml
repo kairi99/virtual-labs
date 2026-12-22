@@ -1,0 +1,138 @@
+name: desktop
+
+# Builds the Linux and Windows installers and attaches them to a GitHub Release. Run by hand on main, or push a tag
+# `v<version>`; the version is the one in desktop/package.json. The four source repositories are private: they are
+# checked out with their deploy keys as in deploy.yml, and only the built site leaves the first job.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: virtual-labs
+      - name: Check the version
+        id: version
+        working-directory: virtual-labs
+        run: |
+          version=$(node -p "require('./desktop/package.json').version")
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "::error::tag $GITHUB_REF_NAME but desktop/package.json says $version"; exit 1; }
+          else
+            [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::release from main or from a tag"; exit 1; }
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: kairi99/mecanica-labs
+          ssh-key: ${{ secrets.DEPLOY_KEY_MECANICA_LABS }}
+          path: mecanica-labs
+      - uses: actions/checkout@v7
+        with:
+          repository: kairi99/parametricResonance
+          ssh-key: ${{ secrets.DEPLOY_KEY_PARAMETRIC_RESONANCE }}
+          path: parametricResonance
+      - uses: actions/checkout@v7
+        with:
+          repository: kairi99/AtomicSimulation
+          ssh-key: ${{ secrets.DEPLOY_KEY_ATOMIC_SIMULATION }}
+          path: AtomicSimulation
+      - uses: actions/checkout@v7
+        with:
+          repository: kairi99/photoelectric-sim
+          ssh-key: ${{ secrets.DEPLOY_KEY_PHOTOELECTRIC_SIM }}
+          path: photoelectric-sim
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: virtual-labs/package-lock.json
+      - name: Install the hub
+        working-directory: virtual-labs
+        run: npm ci
+      - name: Test the hub
+        working-directory: virtual-labs
+        run: npm test
+      - name: Assemble (builds the hub and the sources; installs their dependencies)
+        working-directory: virtual-labs
+        run: npm run assemble
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: virtual-labs/dist
+          include-hidden-files: true
+          retention-days: 1
+
+  package:
+    needs: site
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+        working-directory: desktop
+      - run: npm run dist
+        working-directory: desktop
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installers-${{ matrix.os }}
+          path: |
+            desktop/out/*.exe
+            desktop/out/*.deb
+            desktop/out/*.AppImage
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: [site, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: installers-*
+          merge-multiple: true
+          path: release
+      - name: Add the version-free names and the SHA-256 sums
+        working-directory: release
+        env:
+          VERSION: ${{ needs.site.outputs.version }}
+        run: |
+          cp "VirtualPhysicsLab-$VERSION-windows-x64-setup.exe" VirtualPhysicsLab-windows-x64-setup.exe
+          cp "VirtualPhysicsLab-$VERSION-linux-amd64.deb" VirtualPhysicsLab-linux-amd64.deb
+          cp "VirtualPhysicsLab-$VERSION-linux-x86_64.AppImage" VirtualPhysicsLab-linux-x86_64.AppImage
+          sha256sum VirtualPhysicsLab-* > SHA256SUMS.txt
+      - name: Publish the release, then redeploy the site so that it offers the downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.site.outputs.version }}
+        run: |
+          gh release create "v$VERSION" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Virtual Physics Lab $VERSION" \
+            --notes "Desktop programs for Windows and Linux; they work without internet. Windows may show a SmartScreen warning because the program is not signed: More info, then Run anyway."
+          gh api "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=sim-updated

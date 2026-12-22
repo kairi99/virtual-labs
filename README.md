@@ -10,7 +10,7 @@ copied into the hub's `dist/` by `scripts/assemble.mjs`.
 | `/mechanics/`, `/atomic/` | experiment cards of a lab |
 | `/mechanics/mruv/`, `/mechanics/parabolico/`, `/mechanics/segunda-ley/`, `/mechanics/rozamiento/`, `/mechanics/pendulum-incline/` | mecanica-labs (private) |
 | `/mechanics/parametric-resonance/` | parametricResonance (`simulator/`, private) |
-| `/atomic/x-ray/` | AtomicSimulation (`web/`, private) |
+| `/atomic/x-ray/?exp=bragg`, `?exp=attenuation`, `?exp=xrf` | AtomicSimulation (`web/`, private; one app, three cards) |
 | `/atomic/photoelectric/` | photoelectric-sim (private) |
 | `/gravitation/gravitational-waves/` | mecanica-labs (private; the same build as `/mechanics/`, only this experiment, see "Mounts") |
 
@@ -95,11 +95,51 @@ trigger still works: the dispatch token only needs access to this repo.
 4. The simulation must use relative asset paths (Vite `base: './'`) and accept `?lang=en|es`. Use `status: 'soon'` until it is ready.
 5. `npm test`, then `npm run assemble`.
 
+Experiments that live in one app share `slug` and `source` and differ by `query` (e.g. `exp=xrf`): the app is built and
+copied once.
+
 ## Add a laboratory
 
 1. Add a lab object (`id`, `slug`, `title`, `summary`, `experiments`) to `labs` in `src/labs.ts`.
 2. That is all: the lab page `/<slug>/` is generated from the data (`vite.config.ts`, `scripts/pages.ts`) and the chooser
    card appears. Then add its experiments as above.
+
+## Desktop programs (Windows and Linux)
+
+`desktop/` is an Electron app (its own `package.json` and lockfile) that carries the assembled `dist/` and works with no
+internet: the site is served from `app://vlabs/`, no network port is opened, and every other request is refused. The one
+simulation that loads three.js and KaTeX from a CDN gets bundled copies: `desktop/vendor.cjs` takes them from
+`desktop/node_modules` at the exact versions the site asks for, and fails the build when a source asks for another version
+or another CDN (then update the pin in `desktop/package.json`). Without a usable GPU, WebGL runs in software
+(SwiftShader). Saved work stays in the user's profile folder between runs.
+
+```bash
+npm ci && npm run desktop      # assemble the site, then package into desktop/out/
+npm --prefix desktop start     # or run it unpackaged (needs an assembled dist/)
+```
+
+Linux builds the `.deb` and the AppImage. The Windows installer (NSIS) needs Windows or `wine`; CI builds it.
+
+### Publish a new version
+
+1. Set `version` in `desktop/package.json` (the only place), then `npm --prefix desktop install` to update the lockfile,
+   and merge to `main`.
+2. `git tag vX.Y.Z && git push origin vX.Y.Z` (the tag must match the version), or
+   `gh workflow run desktop.yml --ref main`.
+
+`.github/workflows/desktop.yml` assembles the site with the deploy keys, packages it on Ubuntu and Windows, and creates
+the release with the installers (also under names without the version, which the website links to) and
+`SHA256SUMS.txt`. It then redeploys the site: the home page shows "Download for Windows / Linux" only when the repository
+has a release (`deploy.yml` sets `VITE_DOWNLOADS=1`), and never inside the desktop program.
+
+### Install (for students)
+
+- **Windows** (64-bit): download `VirtualPhysicsLab-windows-x64-setup.exe` and open it. It installs for the current user
+  (no administrator rights), adds Start menu and desktop shortcuts and starts. The program is not signed, so Windows may
+  show a SmartScreen warning: **More info**, then **Run anyway**. Uninstall from Settings, Apps.
+- **Debian, Ubuntu, Mint** (64-bit): open `VirtualPhysicsLab-linux-amd64.deb` with the software installer, or
+  `sudo apt install ./VirtualPhysicsLab-linux-amd64.deb`. Then open "Virtual Physics Lab" from the menu.
+- **Other Linux**: `chmod +x VirtualPhysicsLab-linux-x86_64.AppImage` and open it; nothing is installed.
 
 ## Licence
 
