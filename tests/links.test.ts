@@ -52,7 +52,7 @@ describe('links', () => {
     expect(guideHref('guia-mruv.pdf', '../')).toBe('../guides/guia-mruv.pdf')
     expect(guideHref('guia-mruv.pdf')).toBe('guides/guia-mruv.pdf')
     const groups = guideGroups(labs)
-    expect(groups.map((g) => [g.lab.id, g.experiments.length])).toEqual([['mechanics', 6], ['atomic', 4], ['gravitation', 1]])
+    expect(groups.map((g) => [g.lab.id, g.experiments.length])).toEqual([['mechanics', 6], ['atomic', 4], ['gravitation', 1], ['optics', 3]])
     expect(guideGroups([{ ...labs[2]!, experiments: [{ ...labs[2]!.experiments[0]!, guideFile: undefined }] }])).toEqual([])
   })
   it('parses and strips ?lang= and ?theme= of the hub address', () => {

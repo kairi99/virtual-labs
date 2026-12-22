@@ -13,7 +13,7 @@ describe('labs data', () => {
   // fails on purpose while a PDF is missing, so CI never publishes a dead link
   it('ships every printed guide it names, one file per experiment', () => {
     const files = all.flatMap(({ x }) => (x.guideFile ? [x.guideFile] : []))
-    expect(files.length).toBe(11)
+    expect(files.length).toBe(14)
     expect(new Set(files).size).toBe(files.length)
     for (const f of files) {
       expect(f).toMatch(/^[\w-]+\.pdf$/)
@@ -38,9 +38,9 @@ describe('labs data', () => {
     }
   })
   it('lists the expected content', () => {
-    expect(labs.map((l) => l.slug)).toEqual(['mechanics', 'atomic', 'gravitation'])
+    expect(labs.map((l) => l.slug)).toEqual(['mechanics', 'atomic', 'gravitation', 'optics'])
     expect(all.filter(({ x }) => x.status === 'soon').map(({ x }) => x.slug)).toEqual([])
-    expect(all.length).toBe(11)
+    expect(all.length).toBe(14)
   })
   it('offers the three X-ray experiments next to the photoelectric effect', () => {
     expect(labs[1]!.experiments.map((x) => [x.slug, x.query, x.thumb])).toEqual([
@@ -55,6 +55,7 @@ describe('labs data', () => {
     expect(readyCount(labs[0]!)).toBe(6)
     expect(readyCount(labs[1]!)).toBe(4)
     expect(readyCount(labs[2]!)).toBe(1)
+    expect(readyCount(labs[3]!)).toBe(3)
   })
   it('names the four source repositories (used by the assemble script)', () => {
     const repos = [...new Set(all.flatMap(({ x }) => (x.source ? [x.source.repo] : [])))]

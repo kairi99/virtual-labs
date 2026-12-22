@@ -10,13 +10,13 @@ const by = (repo: string) => steps.find((s) => s.repo === repo)!
 
 describe('planAssembly', () => {
   it('makes one step per source site', () => {
-    expect(steps.map((s) => s.repo)).toEqual(['mecanica-labs', 'parametricResonance', 'AtomicSimulation', 'photoelectric-sim', 'mecanica-labs'])
+    expect(steps.map((s) => s.repo)).toEqual(['mecanica-labs', 'parametricResonance', 'AtomicSimulation', 'photoelectric-sim', 'mecanica-labs', 'mecanica-labs'])
   })
   it('copies mecanica-labs into the lab folder without its index.html', () => {
     const s = by('mecanica-labs')
     expect(s.from).toBe(join('/src', 'mecanica-labs', 'dist'))
     expect(s.to).toBe(join(dist, 'mechanics'))
-    expect(s.exclude).toEqual(['index.html', 'gravitational-waves', 'gw'])
+    expect(s.exclude).toEqual(['index.html', 'gravitational-waves', 'gw', 'pfund', 'malus', 'fresnel'])
     expect(s.expect).toEqual(['mruv', 'parabolico', 'segunda-ley', 'rozamiento', 'pendulum-incline'].map((x) => join(dist, 'mechanics', x, 'index.html')))
   })
   it('keeps the detector out of /mechanics/ and feeds /gravitation/ from the same build', () => {
@@ -33,6 +33,18 @@ describe('planAssembly', () => {
     for (const n of ['mruv', 'rozamiento', 'index.html']) expect(isExcluded(n, g.exclude, g.include)).toBe(true)
     expect(buildKey(g)).toBe(buildKey(m))
     expect(buildKey(by('photoelectric-sim'))).not.toBe(buildKey(m))
+  })
+  it('keeps the optics experiments out of /mechanics/ and feeds /optics/ from the same build', () => {
+    const m = steps[0]!, o = steps[5]!
+    for (const n of ['pfund', 'malus', 'fresnel']) expect(isExcluded(n, m.exclude, m.include)).toBe(true)
+    expect(o.repo).toBe('mecanica-labs')
+    expect(o.to).toBe(join(dist, 'optics'))
+    expect(o.from).toBe(m.from)
+    expect(o.expect).toEqual(['pfund', 'malus', 'fresnel'].map((x) => join(dist, 'optics', x, 'index.html')))
+    expect(o.home).toEqual([])
+    for (const n of ['pfund', 'malus', 'fresnel', 'assets', 'favicon.svg']) expect(isExcluded(n, o.exclude, o.include)).toBe(false)
+    for (const n of ['mruv', 'gravitational-waves', 'gw', 'index.html']) expect(isExcluded(n, o.exclude, o.include)).toBe(true)
+    expect(buildKey(o)).toBe(buildKey(m))
   })
   it('copies the plain-JS simulator without tests, dev, tools and README', () => {
     const s = by('parametricResonance')

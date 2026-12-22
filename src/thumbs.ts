@@ -220,9 +220,55 @@ function interferometerDrawing(): SVGElement[] {
   ]
 }
 
+function pfundDrawing(): SVGElement[] {
+  // a laser above a flat glass plate: the beam hits the plate and a ring is drawn on it (the circle Pfund measures)
+  const cx = 160, top = 84
+  return [
+    svg('rect', { x: cx - 10, y: 6, width: 20, height: 12, rx: 3, class: 'th-body' }),
+    svg('rect', { x: cx - 10, y: 6, width: 20, height: 4, rx: 2, class: 'th-accent' }),
+    svg('line', { x1: cx, y1: 18, x2: cx, y2: top, class: 'th-beam' }),
+    svg('ellipse', { cx, cy: top + 6, rx: 44, ry: 12, class: 'th-ring' }),
+    svg('rect', { x: 80, y: top, width: 160, height: 12, rx: 3, class: 'th-body' }),
+    svg('circle', { cx, cy: top + 6, r: 2.5, class: 'th-accent' }),
+  ]
+}
+
+function malusDrawing(): SVGElement[] {
+  // a laser on the left, a beam through a round polarizing filter with its axis drawn across it, and a photocell on the right
+  const y = 60, fx = 160, r = 30
+  return [
+    svg('rect', { x: 14, y: y - 9, width: 32, height: 18, rx: 4, class: 'th-body' }),
+    svg('rect', { x: 14, y: y - 9, width: 8, height: 18, rx: 3, class: 'th-accent' }),
+    svg('line', { x1: 46, y1: y, x2: 262, y2: y, class: 'th-beam' }),
+    svg('circle', { cx: fx, cy: y, r, class: 'th-body' }),
+    svg('line', { x1: fx - 22, y1: y - 22, x2: fx + 22, y2: y + 22, class: 'th-needle' }),
+    svg('rect', { x: 262, y: y - 13, width: 44, height: 26, rx: 13, class: 'th-body' }),
+    svg('circle', { cx: 284, cy: y, r: 3, class: 'th-dot' }),
+  ]
+}
+
+function fresnelDrawing(): SVGElement[] {
+  // a right-angle glass prism on the table; a beam hits its long face and is reflected off it at the same angle
+  const ax = 70, ay = 24, bx = 250, by = 104, th = (40 * Math.PI) / 180, L = 56
+  const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len
+  const ox = uy, oy = -ux // outward normal of the long face (up and to the right)
+  const hx = (ax + bx) / 2, hy = (ay + by) / 2
+  const c = Math.cos(th), s = Math.sin(th)
+  const inX = hx - L * (-c * ox + s * ux), inY = hy - L * (-c * oy + s * uy)
+  const outX = hx + L * (c * ox + s * ux), outY = hy + L * (c * oy + s * uy)
+  return [
+    svg('line', { x1: 0, y1: 108, x2: W, y2: 108, class: 'th-ground' }),
+    svg('polygon', { points: `${ax},${ay} ${bx},${by} ${ax},${by}`, class: 'th-wedge' }),
+    svg('line', { x1: inX, y1: inY, x2: hx, y2: hy, class: 'th-beam' }),
+    svg('line', { x1: hx, y1: hy, x2: outX, y2: outY, class: 'th-beam th-beam-out' }),
+    svg('circle', { cx: hx, cy: hy, r: 2.5, class: 'th-accent' }),
+  ]
+}
+
 const DRAW: Record<ThumbKind, () => SVGElement[]> = {
   incline: inclineDrawing, arc: arcDrawing, pulley: pulleyDrawing, block: blockDrawing,
   spring: springDrawing, 'cart-pendulum': cartPendulumDrawing, crystal: crystalDrawing, attenuation: attenuationDrawing, fluorescence: fluorescenceDrawing, photocell: photocellDrawing, interferometer: interferometerDrawing,
+  pfund: pfundDrawing, malus: malusDrawing, fresnel: fresnelDrawing,
 }
 
 export function thumb(kind: ThumbKind): SVGElement {

@@ -7,7 +7,7 @@ copied into the hub's `dist/` by `scripts/assemble.mjs`.
 | URL | What |
 |---|---|
 | `/` | laboratory chooser |
-| `/mechanics/`, `/atomic/`, `/gravitation/` | experiment cards of a lab |
+| `/mechanics/`, `/atomic/`, `/gravitation/`, `/optics/` | experiment cards of a lab |
 | `/#guias` | list of the printed lab guides |
 | `/guides/<file>.pdf` | printed lab guides (PDF, in Spanish), from `public/guides/` |
 | `/mechanics/mruv/`, `/mechanics/parabolico/`, `/mechanics/segunda-ley/`, `/mechanics/rozamiento/`, `/mechanics/pendulum-incline/` | mecanica-labs (private) |
@@ -15,6 +15,7 @@ copied into the hub's `dist/` by `scripts/assemble.mjs`.
 | `/atomic/x-ray/?exp=bragg`, `?exp=attenuation`, `?exp=xrf` | AtomicSimulation (`web/`, private; one app, three cards) |
 | `/atomic/photoelectric/` | photoelectric-sim (private) |
 | `/gravitation/gravitational-waves/` | mecanica-labs (private; the same build as `/mechanics/`, only this experiment, see "Mounts") |
+| `/optics/pfund/`, `/optics/malus/`, `/optics/fresnel/` | mecanica-labs (private; the same build again, see "Mounts") |
 
 Hosted here, the three simulations without their own link back (parametricResonance, AtomicSimulation, photoelectric-sim)
 show an "All experiments" link to their lab page: `assemble` sets `<meta name="vlabs-home" content="">` to `../` in the copied
@@ -44,8 +45,8 @@ npm run build    # tsc && vite build -> dist/ with the hub pages ONLY (no simula
 A source has `mount: 'experiment'` (its site goes to `/<lab>/<experiment>/`) or `mount: 'lab'` (its build holds one folder per
 experiment slug plus shared `assets/` and is copied to `/<lab>/`). One lab-type build can feed two labs: `exclude` leaves
 top-level names out, and `include` (when set) copies only those names. mecanica-labs is mounted twice from one build: at
-`/mechanics/` excluding `index.html`, `gravitational-waves` and `gw`, and at `/gravitation/` including only `gravitational-waves`,
-`gw` (its runtime data), `assets` and `favicon.svg`. `assemble` builds each distinct build command once. The experiment's
+`/mechanics/` excluding `index.html`, `gravitational-waves`, `gw`, `pfund`, `malus` and `fresnel`, at `/gravitation/` including only `gravitational-waves`,
+`gw` (its runtime data), `assets` and `favicon.svg`, and at `/optics/` including only `pfund`, `malus`, `fresnel`, `assets` and `favicon.svg`. `assemble` builds each distinct build command once. The experiment's
 "All experiments" link is its own relative `../index.html`, which is the lab page in both places.
 
 ## Assemble the whole site
