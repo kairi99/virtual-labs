@@ -1,7 +1,18 @@
 name: desktop-check
 
-# Installs the latest released programs on clean Windows and Ubuntu machines, opens them and takes screenshots. Run by hand after a release.
-on: workflow_dispatch
+# Installs the released programs on clean Windows and Ubuntu machines, opens them and takes screenshots. desktop.yml calls it on a new
+# release before offering it; it can also be run by hand on any release.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, such as v1.1.0 (empty = the latest)
+        type: string
 
 permissions:
   contents: read
@@ -19,9 +30,10 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
         run: |
           $ErrorActionPreference = 'Stop'
-          gh release download --pattern VirtualPhysicsLab-windows-x64-setup.exe --dir dl
+          gh release download $(if ($env:TAG) { $env:TAG } else { gh release view --json tagName -q .tagName }) --pattern VirtualPhysicsLab-windows-x64-setup.exe --dir dl
           Start-Process dl\VirtualPhysicsLab-windows-x64-setup.exe -ArgumentList '/S' -Wait
           $link = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Virtual Physics Lab*.lnk' | Select-Object -First 1
           if (-not $link) { throw 'no Start menu shortcut' }
@@ -49,8 +61,9 @@ jobs:
       - name: Install the .deb, open and check
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
         run: |
-          gh release download --pattern VirtualPhysicsLab-linux-amd64.deb --dir dl
+          gh release download "${TAG:-$(gh release view --json tagName -q .tagName)}" --pattern VirtualPhysicsLab-linux-amd64.deb --dir dl
           sudo apt-get update -q && sudo apt-get install -y -q ./dl/VirtualPhysicsLab-linux-amd64.deb xvfb
           mkdir shots
           xvfb-run -a virtual-physics-lab --remote-debugging-port=9222 &

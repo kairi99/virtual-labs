@@ -61,6 +61,22 @@ export function isExcluded(relPath: string, exclude: readonly string[], include:
   return top !== '' && (exclude.includes(top) || (include.length > 0 && !include.includes(top)))
 }
 
+/**
+ * The files of an assets folder that `roots` (texts of the copied pages) need, directly or through other assets. A file counts as
+ * needed when its name appears in a needed text: hashed names cannot be confused, and a doubtful mention keeps the file.
+ */
+export function neededAssets(roots: readonly string[], names: readonly string[], read: (name: string) => string): Set<string> {
+  const needed = new Set<string>(), texts = [...roots]
+  for (let text = texts.pop(); text !== undefined; text = texts.pop()) {
+    for (const name of names) {
+      if (needed.has(name) || !text.includes(name)) continue
+      needed.add(name)
+      if (/\.(js|css|svg|json)$/.test(name)) texts.push(read(name))
+    }
+  }
+  return needed
+}
+
 /** Base directory of the source checkouts: --base flag, then SOURCES_DIR, then the hub's parent folder. */
 export function resolveBaseDir(args: readonly string[], env: Record<string, string | undefined>, hubDir: string): string {
   const i = args.indexOf('--base')

@@ -23,6 +23,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The sources are built from their current main: their web tests must pass before anything is published.
+  test-sources:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { repo: mecanica-labs, key: DEPLOY_KEY_MECANICA_LABS, dir: ., test: npm ci && npm test }
+          - { repo: AtomicSimulation, key: DEPLOY_KEY_ATOMIC_SIMULATION, dir: web, test: npm ci && npm test }
+          - { repo: photoelectric-sim, key: DEPLOY_KEY_PHOTOELECTRIC_SIM, dir: ., test: npm ci && npm test }
+          - { repo: parametricResonance, key: DEPLOY_KEY_PARAMETRIC_RESONANCE, dir: ., test: node --test simulator/tests/*.mjs }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: kairi99/${{ matrix.repo }}
+          ssh-key: ${{ secrets[matrix.key] }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Test
+        working-directory: ${{ matrix.dir }}
+        run: ${{ matrix.test }}
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -74,7 +96,7 @@ jobs:
           path: virtual-labs/dist
 
   deploy:
-    needs: build
+    needs: [build, test-sources]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
