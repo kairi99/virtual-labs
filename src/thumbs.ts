@@ -234,14 +234,18 @@ function pfundDrawing(): SVGElement[] {
 }
 
 function malusDrawing(): SVGElement[] {
-  // a laser on the left, a beam through a round polarizing filter with its axis drawn across it, and a photocell on the right
+  // a laser on the left, a beam through a round polarizing filter with lines along its axis, and a photocell on the right
   const y = 60, fx = 160, r = 30
   return [
     svg('rect', { x: 14, y: y - 9, width: 32, height: 18, rx: 4, class: 'th-body' }),
     svg('rect', { x: 14, y: y - 9, width: 8, height: 18, rx: 3, class: 'th-accent' }),
     svg('line', { x1: 46, y1: y, x2: 262, y2: y, class: 'th-beam' }),
     svg('circle', { cx: fx, cy: y, r, class: 'th-body' }),
-    svg('line', { x1: fx - 22, y1: y - 22, x2: fx + 22, y2: y + 22, class: 'th-needle' }),
+    // parallel lines for the transmission axis: half-length of the chord at each offset, tilted 30 degrees
+    ...[-18, -9, 0, 9, 18].map((d) => {
+      const h = Math.sqrt(24 * 24 - d * d), c = Math.cos(Math.PI / 6), q = Math.sin(Math.PI / 6)
+      return svg('line', { x1: fx + d * c - h * q, y1: y + d * q + h * c, x2: fx + d * c + h * q, y2: y + d * q - h * c, class: 'th-line' })
+    }),
     svg('rect', { x: 262, y: y - 13, width: 44, height: 26, rx: 13, class: 'th-body' }),
     svg('circle', { cx: 284, cy: y, r: 3, class: 'th-dot' }),
   ]
