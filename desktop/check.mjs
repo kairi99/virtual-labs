@@ -1,4 +1,4 @@
-// Drives an installed app through its debugging port: node check.mjs <port> <screenshot folder>. Fails if a page does not load or has no WebGL 2.
+// Drives an installed app through its debugging port: node check.mjs <port> <screenshot folder>. Fails if a page does not load or has no WebGL 2, or a printed guide does not open.
 import { writeFileSync } from 'node:fs'
 
 const [port, out] = process.argv.slice(2)
@@ -30,4 +30,15 @@ for (const [name, url] of [['home', 'app://vlabs/?lang=es'], ['xrf', 'app://vlab
   writeFileSync(`${out}/${name}.png`, Buffer.from((await send('Page.captureScreenshot')).data, 'base64'))
   if (!(text > 100) || !webgl || (name !== 'home' && !canvas)) throw new Error(`${name} did not load`)
 }
+
+// the printed guides: every link serves a PDF, and a click opens the viewer in its own window
+await send('Page.navigate', { url: 'app://vlabs/?lang=es' })
+await sleep(3000)
+const guides = (await send('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `Promise.all([...document.querySelectorAll('#guias a')].map((a) => fetch(a.href).then((r) => r.text()).then((t) => t.startsWith('%PDF'))))` })).result.value
+if (!(guides?.length > 0) || guides.includes(false)) throw new Error(`guides: ${JSON.stringify(guides)}`)
+await send('Runtime.evaluate', { expression: "document.querySelector('#guias a').click()", userGesture: true })
+await sleep(5000)
+const opened = (await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json())).find((t) => t.type === 'page' && /^app:.*\.pdf$/.test(t.url))
+if (!opened) throw new Error('the guide did not open')
+console.log('guides', guides.length, 'opened', opened.url)
 ws.close()
