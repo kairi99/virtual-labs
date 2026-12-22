@@ -16,6 +16,9 @@ function inside(root, rel) {
 const isAppUrl = (url) => { const u = parse(url); return u?.protocol === 'app:' && u.host === 'vlabs' }
 const isExternalUrl = (url) => parse(url)?.protocol === 'https:'
 
+/** The printed lab guides: the only pages that get Chromium's PDF viewer. */
+const isGuideUrl = (url) => isAppUrl(url) && /^\/guides\/[\w-]+\.pdf$/.test(new URL(url).pathname)
+
 /** app://vlabs/... to a file of the site: folders give their index.html; query and hash are ignored. */
 function resolveSitePath(root, url) {
   if (!isAppUrl(url)) return null
@@ -36,8 +39,8 @@ const TYPES = {
   html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8',
   css: 'text/css; charset=utf-8', json: 'application/json; charset=utf-8', txt: 'text/plain; charset=utf-8',
   svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', ico: 'image/x-icon', webp: 'image/webp',
-  wasm: 'application/wasm', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf',
+  wasm: 'application/wasm', pdf: 'application/pdf', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf',
 }
 const mimeType = (file) => TYPES[path.extname(file).slice(1).toLowerCase()] ?? 'application/octet-stream'
 
-module.exports = { isAppUrl, isExternalUrl, resolveSitePath, resolveVendorPath, mimeType }
+module.exports = { isAppUrl, isGuideUrl, isExternalUrl, resolveSitePath, resolveVendorPath, mimeType }

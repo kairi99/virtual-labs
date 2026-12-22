@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { labs, readyCount, type Text } from '../src/labs.ts'
 
@@ -8,6 +9,16 @@ describe('labs data', () => {
   it('has unique lab ids and slugs', () => {
     expect(new Set(labs.map((l) => l.id)).size).toBe(labs.length)
     expect(new Set(labs.map((l) => l.slug)).size).toBe(labs.length)
+  })
+  // fails on purpose while a PDF is missing, so CI never publishes a dead link
+  it('ships every printed guide it names, one file per experiment', () => {
+    const files = all.flatMap(({ x }) => (x.guideFile ? [x.guideFile] : []))
+    expect(files.length).toBe(11)
+    expect(new Set(files).size).toBe(files.length)
+    for (const f of files) {
+      expect(f).toMatch(/^[\w-]+\.pdf$/)
+      expect(existsSync(`public/guides/${f}`), `public/guides/${f}`).toBe(true)
+    }
   })
   it('has unique experiment ids (global) and addresses (per lab)', () => {
     expect(new Set(all.map(({ x }) => x.id)).size).toBe(all.length)
@@ -37,7 +48,7 @@ describe('labs data', () => {
     ])
   })
   it('does not collide with the files of the hub or of a lab-mounted source', () => {
-    for (const l of labs) expect(['hub-assets', 'assets', 'src']).not.toContain(l.slug)
+    for (const l of labs) expect(['hub-assets', 'assets', 'src', 'guides']).not.toContain(l.slug)
     for (const { x } of all) expect(['assets', 'help', 'favicon.svg', 'index.html']).not.toContain(x.slug)
   })
   it('counts only ready experiments on a lab card', () => {

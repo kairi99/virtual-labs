@@ -39,6 +39,8 @@ export interface Experiment {
   topic: Text
   /** Number of the lab guide ("Práctica n"), when the experiment follows one. */
   guide?: number
+  /** File name of the printed lab guide (PDF, in Spanish) in public/guides/. */
+  guideFile?: string
   thumb: ThumbKind
   status: 'ready' | 'soon'
   /** Required when ready. */
@@ -82,7 +84,7 @@ export const labs: Lab[] = [
     },
     experiments: [
       {
-        id: 'mruv', slug: 'mruv', guide: 1, thumb: 'incline', status: 'ready', source: mecanica,
+        id: 'mruv', slug: 'mruv', guide: 1, thumb: 'incline', status: 'ready', guideFile: 'guia-mruv.pdf', source: mecanica,
         topic: { en: 'Kinematics', es: 'Cinemática' },
         title: { en: 'Uniformly accelerated rectilinear motion', es: 'Movimiento rectilíneo uniformemente variado' },
         summary: {
@@ -91,7 +93,7 @@ export const labs: Lab[] = [
         },
       },
       {
-        id: 'parabolic', slug: 'parabolico', guide: 2, thumb: 'arc', status: 'ready', source: mecanica,
+        id: 'parabolic', slug: 'parabolico', guide: 2, thumb: 'arc', status: 'ready', guideFile: 'guia-movimiento-parabolico.pdf', source: mecanica,
         topic: { en: 'Kinematics in 2D', es: 'Cinemática en 2D' },
         title: { en: 'Projectile motion', es: 'Movimiento parabólico' },
         summary: {
@@ -100,7 +102,7 @@ export const labs: Lab[] = [
         },
       },
       {
-        id: 'newton2', slug: 'segunda-ley', guide: 3, thumb: 'pulley', status: 'ready', source: mecanica,
+        id: 'newton2', slug: 'segunda-ley', guide: 3, thumb: 'pulley', status: 'ready', guideFile: 'guia-fuerza-aceleracion.pdf', source: mecanica,
         topic: { en: 'Dynamics', es: 'Dinámica' },
         title: { en: 'Force and acceleration', es: 'Relación fuerza–aceleración' },
         summary: {
@@ -109,7 +111,7 @@ export const labs: Lab[] = [
         },
       },
       {
-        id: 'friction', slug: 'rozamiento', guide: 4, thumb: 'block', status: 'ready', source: mecanica,
+        id: 'friction', slug: 'rozamiento', guide: 4, thumb: 'block', status: 'ready', guideFile: 'guia-rozamiento.pdf', source: mecanica,
         topic: { en: 'Friction', es: 'Rozamiento' },
         title: { en: 'Friction force', es: 'Fuerza de rozamiento' },
         summary: {
@@ -118,7 +120,7 @@ export const labs: Lab[] = [
         },
       },
       {
-        id: 'parametric-resonance', slug: 'parametric-resonance', thumb: 'spring', status: 'ready',
+        id: 'parametric-resonance', slug: 'parametric-resonance', thumb: 'spring', status: 'ready', guideFile: 'guia-resonancia-parametrica.pdf',
         topic: { en: 'Oscillations', es: 'Oscilaciones' },
         title: { en: 'Parametric resonance: the elastic pendulum', es: 'Resonancia paramétrica: el péndulo elástico' },
         summary: {
@@ -131,7 +133,7 @@ export const labs: Lab[] = [
         },
       },
       {
-        id: 'pendulum-incline', slug: 'pendulum-incline', thumb: 'cart-pendulum', status: 'ready', source: mecanica,
+        id: 'pendulum-incline', slug: 'pendulum-incline', thumb: 'cart-pendulum', status: 'ready', guideFile: 'guia-pendulo-carrito.pdf', source: mecanica,
         topic: { en: 'Non-inertial frames', es: 'Sistemas no inerciales' },
         title: { en: 'Physical pendulum on an accelerating cart', es: 'Péndulo físico sobre un carrito acelerado' },
         summary: {
@@ -151,7 +153,7 @@ export const labs: Lab[] = [
     },
     experiments: [
       {
-        id: 'bragg', slug: 'x-ray', query: 'exp=bragg', thumb: 'crystal', status: 'ready', source: xray,
+        id: 'bragg', slug: 'x-ray', query: 'exp=bragg', thumb: 'crystal', status: 'ready', guideFile: 'guia-bragg.pdf', source: xray,
         topic: { en: 'X-rays', es: 'Rayos X' },
         title: { en: 'Bragg reflection', es: 'Reflexión de Bragg' },
         summary: {
@@ -160,7 +162,7 @@ export const labs: Lab[] = [
         },
       },
       {
-        id: 'attenuation', slug: 'x-ray', query: 'exp=attenuation', thumb: 'attenuation', status: 'ready', source: xray,
+        id: 'attenuation', slug: 'x-ray', query: 'exp=attenuation', thumb: 'attenuation', status: 'ready', guideFile: 'guia-atenuacion.pdf', source: xray,
         topic: { en: 'X-rays', es: 'Rayos X' },
         title: { en: 'X-ray attenuation', es: 'Atenuación de rayos X' },
         summary: {
@@ -169,7 +171,7 @@ export const labs: Lab[] = [
         },
       },
       {
-        id: 'xrf', slug: 'x-ray', query: 'exp=xrf', thumb: 'fluorescence', status: 'ready', source: xray,
+        id: 'xrf', slug: 'x-ray', query: 'exp=xrf', thumb: 'fluorescence', status: 'ready', guideFile: 'guia-fluorescencia.pdf', source: xray,
         topic: { en: 'X-rays', es: 'Rayos X' },
         title: { en: 'X-ray fluorescence of brass', es: 'Fluorescencia de rayos X del latón' },
         summary: {
@@ -178,7 +180,7 @@ export const labs: Lab[] = [
         },
       },
       {
-        id: 'photoelectric', slug: 'photoelectric', thumb: 'photocell', status: 'ready',
+        id: 'photoelectric', slug: 'photoelectric', thumb: 'photocell', status: 'ready', guideFile: 'guia-fotoelectrico.pdf',
         topic: { en: 'Quantum physics', es: 'Física cuántica' },
         title: { en: 'Photoelectric effect: Planck’s constant', es: 'Efecto fotoeléctrico: constante de Planck' },
         summary: {
@@ -199,7 +201,7 @@ export const labs: Lab[] = [
     },
     experiments: [
       {
-        id: 'gw', slug: 'gravitational-waves', thumb: 'interferometer', status: 'ready', source: gravitationSource,
+        id: 'gw', slug: 'gravitational-waves', thumb: 'interferometer', status: 'ready', guideFile: 'guia-ondas-gravitacionales.pdf', source: gravitationSource,
         topic: { en: 'Gravitational waves', es: 'Ondas gravitacionales' },
         title: { en: 'Gravitational-wave detector', es: 'Detector de ondas gravitacionales' },
         summary: {

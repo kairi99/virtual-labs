@@ -6,7 +6,7 @@ import './styles/hub.css'
 import { el, svg } from './dom.ts'
 import { fmt, t } from './i18n.ts'
 import { labs, readyCount, type Experiment, type Lab, type Lang } from './labs.ts'
-import { chooserHref, DOWNLOADS, experimentHref, labCardLinks, labHref } from './links.ts'
+import { chooserHref, DOWNLOADS, experimentHref, guideGroups, guideHref, labCardLinks, labHref } from './links.ts'
 import { consumeParams, loadLang, loadTheme, saveLang, saveTheme, type Theme } from './persist.ts'
 import { S } from './strings.ts'
 import { applyTheme, nextTheme, themeIcon } from './theme.ts'
@@ -57,6 +57,47 @@ function run(): void {
   const grid = el('ul', lab ? 'lp-grid' : 'lp-grid lp-grid-labs')
   main.append(hero, grid)
 
+  // Printed guides: a list on the home page, with a link to it in the intro.
+  const newTab = { target: '_blank', rel: 'noopener', hreflang: 'es' }
+  let guidesText: ((l: Lang) => void) | undefined
+  if (!lab) {
+    const jump = el('a', 'lp-back', undefined, { href: '#guias' })
+    hero.append(jump)
+    const box = el('section', 'lp-guides', undefined, { id: 'guias', 'aria-labelledby': 'guias-title' })
+    const title = el('h2', undefined, undefined, { id: 'guias-title' })
+    const intro = el('p', 'lp-sub')
+    const columns = el('div', 'lp-guide-labs')
+    const groups = guideGroups(labs).map((g) => {
+      const column = el('div')
+      const heading = el('h3', 'lp-kicker')
+      const list = el('ul', 'lp-inside')
+      const links = g.experiments.map((x) => {
+        const a = el('a', 'lp-exp', undefined, { href: guideHref(x.guideFile), ...newTab })
+        const li = el('li')
+        li.append(a)
+        list.append(li)
+        return { x, a }
+      })
+      column.append(heading, list)
+      columns.append(column)
+      return { lab: g.lab, heading, links }
+    })
+    box.append(title, intro, columns)
+    main.append(box)
+    guidesText = (l) => {
+      jump.textContent = `${t(S.guidesTitle, l)} (PDF) ↓`
+      title.textContent = t(S.guidesTitle, l)
+      intro.textContent = t(S.guidesSub, l)
+      for (const g of groups) {
+        g.heading.textContent = t(g.lab.title, l)
+        for (const { x, a } of g.links) {
+          a.textContent = t(x.title, l)
+          a.setAttribute('aria-label', `${t(x.title, l)}: ${t(S.guidePdf, l)}`)
+        }
+      }
+    }
+  }
+
   // Desktop installers, on the website's home page only. deploy.yml sets the flag once a release exists; the desktop
   // app is assembled without it and is not served over http.
   let downloads: [HTMLElement, { en: string; es: string }][] = []
@@ -82,9 +123,9 @@ function run(): void {
 
   // ---- cards: the title link is stretched over the card by CSS (a large click area); the action link and the
   // experiment links of a lab card sit above that overlay (z-index), so nothing interactive is covered ----
-  interface Card { title: HTMLElement; summary: HTMLElement; kicker: HTMLElement; action: HTMLElement; link?: HTMLAnchorElement; list?: HTMLUListElement; soon: boolean; href?: (l: Lang) => string }
+  interface Card { title: HTMLElement; summary: HTMLElement; kicker: HTMLElement; action: HTMLElement; link?: HTMLAnchorElement; guide?: HTMLAnchorElement; list?: HTMLUListElement; soon: boolean; href?: (l: Lang) => string }
   const cards: Card[] = []
-  function addCard(opts: { thumbKind: Parameters<typeof thumb>[0]; href?: (l: Lang) => string; soon: boolean; withList: boolean; id: string }): void {
+  function addCard(opts: { thumbKind: Parameters<typeof thumb>[0]; href?: (l: Lang) => string; soon: boolean; withList: boolean; id: string; guideFile?: string }): void {
     const li = el('li')
     const article = el('article', `lp-card${opts.soon ? ' lp-card-soon' : ''}${opts.withList ? ' lp-card-lab' : ''}`, undefined, { 'data-id': opts.id })
     const body = el('div', 'lp-body')
@@ -98,7 +139,12 @@ function run(): void {
     } else c.action.dataset.soon = '1'
     body.append(kicker, title, summary)
     if (opts.withList) { c.list = el('ul', 'lp-inside'); body.append(c.list) }
-    body.append(c.action)
+    if (opts.guideFile) {
+      c.guide = el('a', 'btn btn-quiet lp-action', undefined, { href: guideHref(opts.guideFile, '../'), ...newTab })
+      const actions = el('div', 'lp-actions')
+      actions.append(c.action, c.guide)
+      body.append(actions)
+    } else body.append(c.action)
     article.append(thumb(opts.thumbKind), body)
     li.append(article)
     grid.append(li)
@@ -107,7 +153,7 @@ function run(): void {
 
   if (lab) {
     for (const x of lab.experiments) {
-      addCard({ id: x.id, thumbKind: x.thumb, soon: x.status === 'soon', withList: false, href: x.status === 'ready' ? (l) => experimentHref(x, l, theme) : undefined })
+      addCard({ id: x.id, thumbKind: x.thumb, soon: x.status === 'soon', withList: false, guideFile: x.guideFile, href: x.status === 'ready' ? (l) => experimentHref(x, l, theme) : undefined })
     }
   } else {
     for (const l of labs) addCard({ id: l.id, thumbKind: l.experiments[0]!.thumb, soon: false, withList: true, href: (lg) => labHref(l, lg) })
@@ -136,6 +182,7 @@ function run(): void {
       main.setAttribute('aria-label', t(S.labsRegion, lang))
     }
     for (const [node, text] of downloads) node.textContent = t(text, lang)
+    guidesText?.(lang)
     skip.textContent = t(S.skip, lang)
     creditsText.textContent = t(S.credits, lang)
     report.textContent = t(S.report, lang)
@@ -164,6 +211,10 @@ function run(): void {
       } else {
         const topic = t(item.topic, lang)
         c.kicker.textContent = item.guide !== undefined ? `${fmt(t(S.guide, lang), { n: item.guide })} · ${topic}` : topic
+      }
+      if (c.guide) {
+        c.guide.textContent = t(S.guidePdf, lang)
+        c.guide.setAttribute('aria-label', `${t(S.guidePdf, lang)}: ${t(item.title, lang)}`)
       }
       if (c.soon) c.action.textContent = t(S.soon, lang)
       else if (c.link && c.href) {

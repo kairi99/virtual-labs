@@ -1,6 +1,6 @@
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { isAppUrl, isExternalUrl, mimeType, resolveSitePath, resolveVendorPath } from '../desktop/rules.cjs'
+import { isAppUrl, isExternalUrl, isGuideUrl, mimeType, resolveSitePath, resolveVendorPath } from '../desktop/rules.cjs'
 
 const root = resolve('/opt/site')
 const at = (url: string) => resolveSitePath(root, url)
@@ -25,6 +25,7 @@ describe('desktop: app:// address to file', () => {
     expect(mimeType('a.CSS')).toBe('text/css; charset=utf-8')
     expect(mimeType('a.json')).toBe('application/json; charset=utf-8')
     expect(mimeType('a.svg')).toBe('image/svg+xml')
+    expect(mimeType('guides/a.pdf')).toBe('application/pdf')
     expect(mimeType('a.wasm')).toBe('application/wasm')
     expect(mimeType('a.woff2')).toBe('font/woff2')
     expect(mimeType('a.f64')).toBe('application/octet-stream')
@@ -39,6 +40,10 @@ describe('desktop: link rules', () => {
   it('opens only https links in the system browser', () => {
     expect(isExternalUrl('https://github.com/kairi99/virtual-labs/issues')).toBe(true)
     for (const u of ['http://a.b/', 'file:///x', 'javascript:alert(1)', 'mailto:a@b', 'app://vlabs/', 'x']) expect(isExternalUrl(u), u).toBe(false)
+  })
+  it('gives the PDF viewer to the printed guides only', () => {
+    expect(isGuideUrl('app://vlabs/guides/guia-mruv.pdf')).toBe(true)
+    for (const u of ['app://vlabs/guides/', 'app://vlabs/mechanics/mruv/', 'app://vlabs/x.pdf', 'app://other/guides/a.pdf', 'https://vlabs/guides/a.pdf']) expect(isGuideUrl(u), u).toBe(false)
   })
   it('maps a pinned CDN package to the bundled copy, and nothing else', () => {
     const v = resolve('/opt/vendor')

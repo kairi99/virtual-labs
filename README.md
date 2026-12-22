@@ -7,7 +7,9 @@ copied into the hub's `dist/` by `scripts/assemble.mjs`.
 | URL | What |
 |---|---|
 | `/` | laboratory chooser |
-| `/mechanics/`, `/atomic/` | experiment cards of a lab |
+| `/mechanics/`, `/atomic/`, `/gravitation/` | experiment cards of a lab |
+| `/#guias` | list of the printed lab guides |
+| `/guides/<file>.pdf` | printed lab guides (PDF, in Spanish), from `public/guides/` |
 | `/mechanics/mruv/`, `/mechanics/parabolico/`, `/mechanics/segunda-ley/`, `/mechanics/rozamiento/`, `/mechanics/pendulum-incline/` | mecanica-labs (private) |
 | `/mechanics/parametric-resonance/` | parametricResonance (`simulator/`, private) |
 | `/atomic/x-ray/?exp=bragg`, `?exp=attenuation`, `?exp=xrf` | AtomicSimulation (`web/`, private; one app, three cards) |
@@ -91,9 +93,11 @@ trigger still works: the dispatch token only needs access to this repo.
 1. Add an entry to the lab's `experiments` in `src/labs.ts`: `id`, `slug`, `title`, `summary`, `topic` (all in both languages), `thumb`,
    `status`, and `source` (repo, build command and output folder, or a plain `folder`).
 2. If it needs a new card drawing, add a `ThumbKind` and a function in `src/thumbs.ts`.
-3. If it is in a new repo, add the checkout to `deploy.yml`.
-4. The simulation must use relative asset paths (Vite `base: './'`) and accept `?lang=en|es`. Use `status: 'soon'` until it is ready.
-5. `npm test`, then `npm run assemble`.
+3. If it has a printed guide, put the PDF in `public/guides/` and set `guideFile` to its name: the card and the home page
+   then link it. `npm test` fails when a named file is missing. (`guide` is something else: the practice number on the card.)
+4. If it is in a new repo, add the checkout to `deploy.yml`.
+5. The simulation must use relative asset paths (Vite `base: './'`) and accept `?lang=en|es`. Use `status: 'soon'` until it is ready.
+6. `npm test`, then `npm run assemble`.
 
 Experiments that live in one app share `slug` and `source` and differ by `query` (e.g. `exp=xrf`): the app is built and
 copied once.
@@ -111,7 +115,7 @@ internet: the site is served from `app://vlabs/`, no network port is opened, and
 simulation that loads three.js and KaTeX from a CDN gets bundled copies: `desktop/vendor.cjs` takes them from
 `desktop/node_modules` at the exact versions the site asks for, and fails the build when a source asks for another version
 or another CDN (then update the pin in `desktop/package.json`). Without a usable GPU, WebGL runs in software
-(SwiftShader). Saved work stays in the user's profile folder between runs.
+(SwiftShader). A lab guide opens in its own window with the built-in PDF viewer (print and save). Saved work stays in the user's profile folder between runs.
 
 ```bash
 npm ci && npm run desktop      # assemble the site, then package into desktop/out/

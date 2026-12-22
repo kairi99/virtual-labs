@@ -22,6 +22,13 @@ export function labCardLinks(lab: Pick<Lab, 'slug' | 'experiments'>, lang: Lang,
     action: href,
   }
 }
+/** The printed guide of an experiment, from the chooser (`base` '') or from a lab page (`base` '../'). */
+export const guideHref = (file: string, base: '' | '../' = ''): string => `${base}guides/${file}`
+/** The home page's guide list: the laboratories that have guides, each with its experiments that do. */
+export const guideGroups = (all: readonly Lab[]): { lab: Lab; experiments: (Experiment & { guideFile: string })[] }[] =>
+  all.map((lab) => ({ lab, experiments: lab.experiments.filter((x): x is Experiment & { guideFile: string } => !!x.guideFile) }))
+    .filter((g) => g.experiments.length > 0)
+
 const LATEST = 'https://github.com/kairi99/virtual-labs/releases/latest/download/'
 /** The desktop installers. The release also has them with the version in the name; these names never change. */
 export const DOWNLOADS = [
