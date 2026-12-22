@@ -1,0 +1,63 @@
+name: desktop-check
+
+# Installs the latest released programs on clean Windows and Ubuntu machines, opens them and takes screenshots. Run by hand after a release.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install silently, open and check
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release download --pattern VirtualPhysicsLab-windows-x64-setup.exe --dir dl
+          Start-Process dl\VirtualPhysicsLab-windows-x64-setup.exe -ArgumentList '/S' -Wait
+          $link = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Virtual Physics Lab*.lnk' | Select-Object -First 1
+          if (-not $link) { throw 'no Start menu shortcut' }
+          $exe = (New-Object -ComObject WScript.Shell).CreateShortcut($link.FullName).TargetPath
+          Write-Output "installed: $(Split-Path $exe -Leaf); desktop shortcut: $(Test-Path "$([Environment]::GetFolderPath('Desktop'))\Virtual Physics Lab.lnk")"
+          New-Item -ItemType Directory shots | Out-Null
+          Start-Process $exe -ArgumentList '--remote-debugging-port=9222'
+          node desktop/check.mjs 9222 shots
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows
+          path: shots
+          retention-days: 3
+
+  ubuntu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install the .deb, open and check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --pattern VirtualPhysicsLab-linux-amd64.deb --dir dl
+          sudo apt-get update -q && sudo apt-get install -y -q ./dl/VirtualPhysicsLab-linux-amd64.deb xvfb
+          mkdir shots
+          xvfb-run -a virtual-physics-lab --remote-debugging-port=9222 &
+          node desktop/check.mjs 9222 shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ubuntu
+          path: shots
+          retention-days: 3
