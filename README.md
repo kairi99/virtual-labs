@@ -126,6 +126,8 @@ Linux builds the `.deb` and the AppImage. The Windows installer (NSIS) needs Win
    and merge to `main`.
 2. `git tag vX.Y.Z && git push origin vX.Y.Z` (the tag must match the version), or
    `gh workflow run desktop.yml --ref main`.
+3. When it is out, `gh workflow run desktop-check.yml`: it installs the released programs on clean Windows and Ubuntu
+   machines, opens the home page and three experiments, and keeps screenshots as artifacts.
 
 `.github/workflows/desktop.yml` assembles the site with the deploy keys, packages it on Ubuntu and Windows, and creates
 the release with the installers (also under names without the version, which the website links to) and
