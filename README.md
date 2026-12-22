@@ -69,7 +69,7 @@ folder or build is missing, and refuses to overwrite a file that is already in `
 `dist/hub-assets/` so they cannot clash with mecanica-labs' `assets/` and `favicon.svg`.
 
 Deploy: `.github/workflows/deploy.yml` checks out the five repos side by side (the four sources are private, so each is
-checked out over SSH with a read-only deploy key), tests, assembles and publishes to GitHub
+checked out over SSH with a read-only deploy key), runs the tests of the hub and the web tests of every source, assembles and publishes to GitHub
 Pages on push to main, manually, nightly, and on `repository_dispatch` type `sim-updated` (a source repo can trigger it
 with `gh api repos/kairi99/virtual-labs/dispatches -f event_type=sim-updated`, using a token with access to this repo).
 
@@ -131,12 +131,14 @@ Linux builds the `.deb` and the AppImage. The Windows installer (NSIS) needs Win
    and merge to `main`.
 2. `git tag vX.Y.Z && git push origin vX.Y.Z` (the tag must match the version), or
    `gh workflow run desktop.yml --ref main`.
-3. When it is out, `gh workflow run desktop-check.yml`: it installs the released programs on clean Windows and Ubuntu
-   machines, opens the home page and three experiments, and keeps screenshots as artifacts.
+3. Nothing else: the workflow publishes a pre-release, installs it on clean Windows and Ubuntu machines (`desktop-check.yml`: opens the
+   home page, a guide and three experiments, keeps screenshots as artifacts) and only then makes it the latest release. If the check
+   fails, the pre-release stays unoffered: delete it with its tag, fix, and run again. `gh workflow run desktop-check.yml -f tag=vX.Y.Z`
+   repeats the check on any release.
 
 `.github/workflows/desktop.yml` assembles the site with the deploy keys, packages it on Ubuntu and Windows, and creates
 the release with the installers (also under names without the version, which the website links to) and
-`SHA256SUMS.txt`. It then redeploys the site: the home page shows "Download for Windows / Linux" only when the repository
+`SHA256SUMS.txt`. After the check it redeploys the site: the home page shows "Download for Windows / Linux" only when the repository
 has a release (`deploy.yml` sets `VITE_DOWNLOADS=1`), and never inside the desktop program.
 
 ### Install (for students)

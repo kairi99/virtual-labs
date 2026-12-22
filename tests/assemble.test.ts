@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { labs } from '../src/labs.ts'
 import { labPageHtml } from '../scripts/pages.ts'
-import { buildKey, isExcluded, planAssembly, resolveBaseDir, setHomeMeta } from '../scripts/plan.ts'
+import { buildKey, isExcluded, neededAssets, planAssembly, resolveBaseDir, setHomeMeta } from '../scripts/plan.ts'
 
 const base = join('/src'), dist = join('/hub', 'dist')
 const steps = planAssembly(labs, base, dist)
@@ -127,5 +127,13 @@ describe('labPageHtml', () => {
     expect(h).toContain('<html lang="es">')
     expect(h).toContain(`<title>${labs[1]!.title.es} · Laboratorio Virtual de Física</title>`)
     expect(h).not.toContain(labs[1]!.title.en)
+  })
+})
+
+describe('neededAssets', () => {
+  it('keeps what the pages load, directly, through other scripts or lazily, and nothing else', () => {
+    const files: Record<string, string> = { 'a-1.js': 'import"./b-2.js";import("./c-3.js")', 'b-2.js': '', 'c-3.js': 'x("d-4.css")', 'd-4.css': 'url(e-5.svg)', 'e-5.svg': '', 'z-9.js': 'import"./b-2.js"' }
+    const got = neededAssets(['<script src="../assets/a-1.js"></script>'], Object.keys(files), (n) => files[n]!)
+    expect([...got].sort()).toEqual(['a-1.js', 'b-2.js', 'c-3.js', 'd-4.css', 'e-5.svg'])
   })
 })

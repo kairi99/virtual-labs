@@ -127,12 +127,31 @@ jobs:
           cp "VirtualPhysicsLab-$VERSION-linux-amd64.deb" VirtualPhysicsLab-linux-amd64.deb
           cp "VirtualPhysicsLab-$VERSION-linux-x86_64.AppImage" VirtualPhysicsLab-linux-x86_64.AppImage
           sha256sum VirtualPhysicsLab-* > SHA256SUMS.txt
-      - name: Publish the release, then redeploy the site so that it offers the downloads
+      - name: Publish as a pre-release (not offered for download until the check below passes)
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.site.outputs.version }}
         run: |
-          gh release create "v$VERSION" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+          gh release create "v$VERSION" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "Virtual Physics Lab $VERSION" \
             --notes "Desktop programs for Windows and Linux; they work without internet. Windows may show a SmartScreen warning because the program is not signed: More info, then Run anyway."
+
+  check:
+    needs: [site, release]
+    uses: ./.github/workflows/desktop-check.yml
+    with:
+      tag: v${{ needs.site.outputs.version }}
+
+  offer:
+    needs: [site, check]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Make it the latest release, then redeploy the site so that it offers the downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.site.outputs.version }}
+        run: |
+          gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest
           gh api "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=sim-updated

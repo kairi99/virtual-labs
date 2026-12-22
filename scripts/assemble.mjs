@@ -8,7 +8,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { labs } from '../src/labs.ts'
-import { buildKey, isExcluded, planAssembly, resolveBaseDir, setHomeMeta } from './plan.ts'
+import { buildKey, isExcluded, neededAssets, planAssembly, resolveBaseDir, setHomeMeta } from './plan.ts'
 
 const hubDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const distDir = join(hubDir, 'dist')
@@ -61,6 +61,16 @@ for (const s of steps) {
   } catch (e) {
     fail(`copying "${s.repo}" into ${relative(hubDir, s.to)} failed: ${e.message}`)
   }
+}
+
+// 3b. a build shared by several labs is copied to each of them: drop the assets that the pages of this lab do not load
+for (const s of steps) {
+  const assets = join(s.to, 'assets')
+  if (!(s.exclude.length || s.include.length) || !existsSync(assets)) continue
+  const pages = readdirSync(s.to, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => readFileSync(join(s.to, f), 'utf8'))
+  const names = readdirSync(assets), keep = neededAssets(pages, names, (n) => readFileSync(join(assets, n), 'utf8'))
+  for (const n of names) if (!keep.has(n)) rmSync(join(assets, n))
+  console.log(`> ${relative(hubDir, assets)}: ${keep.size} of ${names.length} files needed`)
 }
 
 // 4. every ready experiment must have its page
