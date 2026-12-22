@@ -1,7 +1,7 @@
 {
   "name": "virtual-physics-lab",
   "productName": "Virtual Physics Lab",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "description": "Interactive physics laboratories that work offline",
   "homepage": "https://kairi99.github.io/virtual-labs/",
