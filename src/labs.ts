@@ -4,7 +4,7 @@
 export type Lang = 'en' | 'es'
 export interface Text { en: string; es: string }
 
-export type ThumbKind = 'incline' | 'arc' | 'pulley' | 'block' | 'spring' | 'cart-pendulum' | 'crystal' | 'attenuation' | 'fluorescence' | 'photocell' | 'interferometer'
+export type ThumbKind = 'incline' | 'arc' | 'pulley' | 'block' | 'spring' | 'cart-pendulum' | 'crystal' | 'attenuation' | 'fluorescence' | 'photocell' | 'interferometer' | 'pfund' | 'malus' | 'fresnel'
 
 /** Where an experiment's site comes from and how it is built and mounted. */
 export interface Source {
@@ -63,7 +63,7 @@ const mecanica: Source = {
   build: { cwd: '.', command: 'npm run build', out: 'dist' },
   mount: 'lab',
   // the hub's own lab page lives at /mechanics/; the gravitational-wave detector (and its data) is served under /gravitation/
-  exclude: ['index.html', 'gravitational-waves', 'gw'],
+  exclude: ['index.html', 'gravitational-waves', 'gw', 'pfund', 'malus', 'fresnel'],
 }
 
 // The same mecanica-labs build, but only the detector, its runtime data and the shared assets, mounted at /gravitation/.
@@ -71,6 +71,13 @@ const gravitationSource: Source = {
   ...mecanica,
   exclude: undefined,
   include: ['gravitational-waves', 'gw', 'assets', 'favicon.svg'],
+}
+
+// The same build again, only the three optics experiments (pfund, malus, fresnel) and the shared assets, mounted at /optics/.
+const opticsSource: Source = {
+  ...mecanica,
+  exclude: undefined,
+  include: ['pfund', 'malus', 'fresnel', 'assets', 'favicon.svg'],
 }
 
 export const labs: Lab[] = [
@@ -207,6 +214,44 @@ export const labs: Lab[] = [
         summary: {
           en: 'Operate a laser interferometer, study its noise and find a black-hole merger in real detector data.',
           es: 'Opera un interferómetro láser, estudia su ruido y encuentra la fusión de dos agujeros negros en datos reales de un detector.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'optics',
+    slug: 'optics',
+    title: { en: 'Optics', es: 'Óptica' },
+    summary: {
+      en: 'Refraction and polarization of light: assemble the setup, take your own measurements and analyse the data.',
+      es: 'Refracción y polarización de la luz: arma el montaje, toma tus propias medidas y analiza los datos.',
+    },
+    experiments: [
+      {
+        id: 'pfund', slug: 'pfund', guide: 3, thumb: 'pfund', status: 'ready', guideFile: 'guia-pfund.pdf', source: opticsSource,
+        topic: { en: 'Refraction', es: 'Refracción' },
+        title: { en: 'Refractive index: Pfund’s method', es: 'Índice de refracción: método de Pfund' },
+        summary: {
+          en: 'A laser on a glass plate draws a circle: measure its diameter and the thickness of the plate.',
+          es: 'Un láser sobre una placa de vidrio dibuja un círculo: mide su diámetro y el espesor de la placa.',
+        },
+      },
+      {
+        id: 'malus', slug: 'malus', guide: 6, thumb: 'malus', status: 'ready', guideFile: 'guia-malus.pdf', source: opticsSource,
+        topic: { en: 'Polarization', es: 'Polarización' },
+        title: { en: 'Polarization: Malus’s law', es: 'Polarización: ley de Malus' },
+        summary: {
+          en: 'Turn a polarizing filter in front of a laser and measure the current of a photocell.',
+          es: 'Gira un filtro polarizador delante de un láser y mide la corriente de una fotocelda.',
+        },
+      },
+      {
+        id: 'fresnel', slug: 'fresnel', guide: 8, thumb: 'fresnel', status: 'ready', guideFile: 'guia-fresnel.pdf', source: opticsSource,
+        topic: { en: 'Reflection and polarization', es: 'Reflexión y polarización' },
+        title: { en: 'Fresnel equations and Brewster’s angle', es: 'Ecuaciones de Fresnel y ángulo de Brewster' },
+        summary: {
+          en: 'Reflect polarized light off a prism and measure how much is reflected at each angle of incidence.',
+          es: 'Refleja luz polarizada en un prisma y mide cuánta se refleja según el ángulo de incidencia.',
         },
       },
     ],
